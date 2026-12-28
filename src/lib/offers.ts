@@ -61,3 +61,10 @@ export async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
 }
 export type OfferRow = Awaited<ReturnType<typeof urgentOffers>>[number];
 export type OurAppRow = Awaited<ReturnType<typeof listOurApps>>[number];
+
+/** تسلسل آمن للـJSON: Decimal وBigInt إلى نصوص. */
+export function serializeOffer(o: Record<string, unknown>) {
+  return { ...o, originalPrice: String(o.originalPrice),
+    rating: o.rating ? String(o.rating) : null,
+    sizeBytes: o.sizeBytes ? String(o.sizeBytes) : null };
+}

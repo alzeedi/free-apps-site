@@ -33,5 +33,5 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:deploy": "prisma migrate deploy"
   },
-  "version": "0.5.0"
+  "version": "0.6.0"
 }
