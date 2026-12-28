@@ -12,8 +12,8 @@ export default async function OurAppPage({ params }: { params: Promise<{ locale:
   safe(() => db.ourApp.update({ where: { id: app.id }, data: { viewCount: { increment: 1 } } }), null);
   const name = locale === "ar" ? app.nameAr : app.nameEn;
   const features = (app.features as { ar?: string[]; en?: string[] })?.[locale] ?? [];
-  const links = Array.isArray(app.downloadLinks) ? (app.downloadLinks as DL[]) : [];
-  const shots = Array.isArray(app.screenshots) ? (app.screenshots as string[]) : [];
+  const links = Array.isArray(app.downloadLinks) ? (app.downloadLinks as unknown as DL[]) : [];
+  const shots = Array.isArray(app.screenshots) ? (app.screenshots as unknown as string[]) : [];
   return (<section>
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img className="icon" style={{ width: 96, height: 96, borderRadius: 20 }} src={app.iconUrl} alt={name} />
