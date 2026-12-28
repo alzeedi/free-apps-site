@@ -11,7 +11,7 @@ export async function GET(req: Request) {
     return Response.json({ ...r, items: r.items.map(serialize) });
   } catch { return Response.json({ error: "database unavailable" }, { status: 503 }); }
 }
-export function serialize(o: Record<string, unknown>) {
+function serialize(o: Record<string, unknown>) {
   return { ...o, originalPrice: String(o.originalPrice),
     rating: o.rating ? String(o.rating) : null,
     sizeBytes: o.sizeBytes ? String(o.sizeBytes) : null };
