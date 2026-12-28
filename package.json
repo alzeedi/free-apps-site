@@ -1,0 +1,37 @@
+{
+  "dependencies": {
+    "@prisma/client": "^6.0.0",
+    "next": "^15.0.0",
+    "nodemailer": "^6.9.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "web-push": "^3.6.7"
+  },
+  "description": "رصد التطبيقات والألعاب المدفوعة المجانية مؤقتًا + تطبيقاتنا وألعابنا",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/nodemailer": "^6.4.0",
+    "@types/react": "^19.0.0",
+    "@types/web-push": "^3.6.3",
+    "prisma": "^6.0.0",
+    "typescript": "^5.7.0",
+    "tsx": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "free-apps-site",
+  "private": true,
+  "scripts": {
+    "build": "prisma generate && next build",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "dev": "next dev",
+    "start": "next start",
+    "test": "node --test tests/unit/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:deploy": "prisma migrate deploy"
+  },
+  "version": "0.5.0"
+}

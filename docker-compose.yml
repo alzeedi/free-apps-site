@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: free_apps
+      POSTGRES_USER: free_apps
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    restart: unless-stopped
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://free_apps:${POSTGRES_PASSWORD}@db:5432/free_apps
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+      CRON_SECRET: ${CRON_SECRET:?set in .env}
+    ports: ["3000:3000"]
+    depends_on: [db]
+    restart: unless-stopped
+volumes: { pgdata: {} }

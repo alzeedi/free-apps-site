@@ -1,0 +1,443 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// موقع التطبيقات والألعاب المدفوعة المجانية مؤقتًا — مخطط قاعدة البيانات
+// المرحلة 2: PostgreSQL عبر Prisma ORM
+//
+// قواعد عامة:
+// - كل التواريخ تُخزن UTC (DateTime) وتُعرض بتوقيت Asia/Muscat في الواجهة.
+// - لا كلمات مرور أو توكنات صريحة أبدًا: تجزئة فقط (Argon2id / SHA-256).
+// - روابط العروض لمتاجر رسمية فقط؛ التحقق من النطاق يتم في طبقة الخدمة
+//   (allowlist) قبل الحفظ، والمخطط يفرض وجود الرابط وفرادته لكل متجر.
+// - حذف الحساب يحذف بيانات المستخدم فعليًا (Cascade) مع إخفاء هوية
+//   تذاكر الدعم المحفوظة تشغيليًا (SetNull).
+// ─────────────────────────────────────────────────────────────────────────────
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── تعدادات ──────────────────────────────────────────────────────────────────
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum AuthProvider {
+  EMAIL
+  GOOGLE
+  APPLE
+}
+
+enum PlatformCode {
+  APPLE_IOS // iPhone / iPad — App Store
+  ANDROID // Google Play
+  WINDOWS // Microsoft Store / Steam / Epic / GOG
+  MACOS // Mac App Store
+  PLAYSTATION // PS4 / PS5
+  XBOX
+  NINTENDO_SWITCH
+}
+
+enum StoreCode {
+  APP_STORE
+  GOOGLE_PLAY
+  MICROSOFT_STORE
+  STEAM
+  EPIC_GAMES
+  GOG
+  MAC_APP_STORE
+  PLAYSTATION_STORE
+  XBOX_STORE
+  NINTENDO_ESHOP
+  DIRECT // روابط تحميل تطبيقاتنا فقط (OurApp) — لا يُستخدم في Offer
+}
+
+enum ContentType {
+  APP
+  GAME
+}
+
+enum OfferStatus {
+  ACTIVE // نشط الآن
+  ENDING_SOON // ينتهي قريبًا (أقل من 24 ساعة — يضبطه Cron)
+  EXPIRED // انتهت فترة المجانية
+  REMOVED // أُزيل أو عاد مدفوعًا قبل موعده
+}
+
+enum NotificationType {
+  NEW_OFFER // عرض جديد أُضيف اليوم
+  ENDING_SOON // عرض مفضل/متابَع ينتهي خلال 12 ساعة
+  OFFER_REMOVED // أُزيل أو عاد مدفوعًا
+  OFFER_EXPIRED // انتهت فترة مجانية عرض متابَع
+  SUPPORT_REPLY // رد على تذكرة دعم
+  BROADCAST // إشعار جماعي من الإدارة
+  SYSTEM // نظامي (تحقق بريد، أمان حساب)
+}
+
+enum NotificationChannel {
+  IN_APP
+  PUSH
+  EMAIL
+}
+
+enum TicketStatus {
+  OPEN
+  ANSWERED
+  CLOSED
+}
+
+enum UpdateLogKind {
+  DAILY_CRON // تشغيل التحديث اليومي 08:00 مسقط
+  MANUAL_REFRESH // تشغيل يدوي من لوحة الإدارة
+  OFFER_CREATED
+  OFFER_UPDATED
+  OFFER_EXPIRED
+  OFFER_REMOVED
+  BROADCAST_SENT
+}
+
+// ── المستخدمون والمصادقة ─────────────────────────────────────────────────────
+
+model User {
+  id            String       @id @default(cuid())
+  email         String       @unique
+  emailVerified DateTime?
+  // Argon2id — فارغ لحسابات Google/Apple فقط
+  passwordHash  String?
+  name          String?
+  avatarUrl     String?
+  role          UserRole     @default(USER)
+  locale        String       @default("ar") // ar | en
+  // إيقاف حساب من الإدارة دون حذف بياناته
+  isDisabled    Boolean      @default(false)
+  lastLoginAt   DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  accounts          Account[]
+  sessions          Session[]
+  refreshTokens     RefreshToken[]
+  favorites         Favorite[]
+  notifications     Notification[]
+  pushSubscriptions PushSubscription[]
+  preference        NotificationPreference?
+  supportTickets    SupportTicket[]         @relation("TicketOwner")
+  ticketReplies     TicketReply[]           @relation("ReplyAuthor")
+  createdOffers     Offer[]                 @relation("OfferCreator")
+
+  @@index([role])
+  @@index([createdAt])
+}
+
+// حسابات OAuth المرتبطة (Auth.js Adapter) — Google / Apple
+model Account {
+  id                String       @id @default(cuid())
+  userId            String
+  provider          AuthProvider
+  providerAccountId String
+  // لا نخزن توكنات المزود إلا عند حاجة فعلية؛ الحقول اختيارية ومشفّرة
+  // على مستوى التطبيق إن فُعّلت لاحقًا.
+  accessTokenEnc    String?
+  refreshTokenEnc   String?
+  expiresAt         DateTime?
+  createdAt         DateTime     @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+// جلسات Auth.js (قاعدة بيانات) — التوكن مجزّأ
+model Session {
+  id           String   @id @default(cuid())
+  userId       String
+  sessionToken String   @unique // SHA-256 للتوكن المرسل للمتصفح
+  expires      DateTime
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expires])
+}
+
+// Refresh Tokens دوّارة: كل استخدام يلغي القديم ويصدر جديدًا؛
+// إعادة استخدام توكن ملغي تلغي عائلة التوكنات كلها (كشف سرقة).
+model RefreshToken {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique // SHA-256
+  familyId   String // عائلة الدوران الواحدة
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  replacedBy String? // id التوكن الذي حلّ محله
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
+}
+
+// توكنات تحقق البريد وإعادة تعيين كلمة المرور — مجزّأة، أحادية الاستعمال
+model VerificationToken {
+  id         String    @id @default(cuid())
+  identifier String // البريد الإلكتروني
+  tokenHash  String    @unique // SHA-256
+  purpose    String // EMAIL_VERIFY | PASSWORD_RESET
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([identifier, purpose])
+  @@index([expiresAt])
+}
+
+// ── المنصات والعروض ──────────────────────────────────────────────────────────
+
+model Platform {
+  id          String       @id @default(cuid())
+  code        PlatformCode @unique
+  nameAr      String
+  nameEn      String
+  iconUrl     String?
+  sortOrder   Int          @default(0)
+  isEnabled   Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  offers            Offer[]
+  preferredBy       NotificationPreference[] @relation("PreferredPlatforms")
+}
+
+model Offer {
+  id              String      @id @default(cuid())
+  slug            String      @unique
+  platformId      String
+  store           StoreCode
+  contentType     ContentType
+  titleAr         String
+  titleEn         String
+  descriptionAr   String      @db.Text
+  descriptionEn   String      @db.Text
+  iconUrl         String
+  // روابط لقطات شاشة رسمية من المتجر (JSON array of URLs)
+  screenshots     Json        @default("[]")
+  developerName   String?
+  categoryAr      String?
+  categoryEn      String?
+  rating          Decimal?    @db.Decimal(2, 1) // 0.0 – 5.0
+  ratingCount     Int?
+  sizeBytes       BigInt?
+  // السعر قبل العرض؛ الحالي مجاني 0 أثناء نشاط العرض
+  originalPrice   Decimal     @db.Decimal(10, 2)
+  currency        String      @default("USD") // ISO 4217
+  discountPercent Int         @default(100)
+  // رابط صفحة المتجر الرسمي فقط — يُتحقق من نطاقه في طبقة الخدمة
+  storeUrl        String
+  // معرّف التطبيق داخل المتجر (bundle id / app id) لمنع التكرار
+  storeAppId      String?
+  status          OfferStatus @default(ACTIVE)
+  freeFrom        DateTime    @default(now())
+  // نهاية المجانية (UTC) — مصدر العداد التنازلي وحالة Cron
+  freeUntil       DateTime
+  // متى رصدنا العرض/أضفناه — لشارة «تحديث اليوم 8:00 صباحًا»
+  discoveredAt    DateTime    @default(now())
+  removedAt       DateTime?
+  removalReason   String?
+  // إحصائيات خفيفة للوحة الإدارة
+  viewCount       Int         @default(0)
+  clickCount      Int         @default(0)
+  createdById     String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  platform  Platform   @relation(fields: [platformId], references: [id])
+  createdBy User?      @relation("OfferCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  favorites Favorite[]
+
+  // نفس التطبيق في نفس المتجر لا يتكرر كعرضين متزامنين
+  @@unique([store, storeAppId])
+  @@index([status, freeUntil]) // شريط العاجل + Cron الانتهاء
+  @@index([platformId, status])
+  @@index([contentType, status])
+  @@index([discoveredAt]) // جديد اليوم
+  @@index([discountPercent])
+}
+
+// ── تطبيقاتنا وألعابنا ───────────────────────────────────────────────────────
+
+model OurApp {
+  id            String      @id @default(cuid())
+  slug          String      @unique
+  contentType   ContentType
+  nameAr        String
+  nameEn        String
+  taglineAr     String?
+  taglineEn     String?
+  descriptionAr String      @db.Text
+  descriptionEn String      @db.Text
+  // مميزات كنقاط (JSON: { ar: string[], en: string[] })
+  features      Json        @default("{}")
+  iconUrl       String
+  screenshots   Json        @default("[]")
+  version       String?
+  // روابط تحميل مباشرة/متاجر (JSON: [{ store, platform, url, labelAr, labelEn }])
+  downloadLinks Json        @default("[]")
+  supportEmail  String?
+  isPublished   Boolean     @default(true)
+  sortOrder     Int         @default(0)
+  viewCount     Int         @default(0)
+  clickCount    Int         @default(0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([isPublished, sortOrder])
+}
+
+// ── المفضلة ──────────────────────────────────────────────────────────────────
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  offerId   String
+  // تنبيه خاص قبل انتهاء هذا العرض تحديدًا
+  notifyBeforeEnd Boolean @default(true)
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  offer Offer @relation(fields: [offerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, offerId])
+  @@index([offerId])
+}
+
+// ── الإشعارات ────────────────────────────────────────────────────────────────
+
+model NotificationPreference {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  // قنوات
+  inAppEnabled    Boolean  @default(true)
+  pushEnabled     Boolean  @default(true)
+  emailEnabled    Boolean  @default(true)
+  // أنواع أحداث
+  notifyNewOffers Boolean  @default(true)
+  notifyEndingSoon Boolean @default(true)
+  notifyRemoved   Boolean  @default(true)
+  // كم ساعة قبل الانتهاء يُرسل تنبيه «ينتهي قريبًا» (افتراضي 12)
+  endingSoonHours Int      @default(12)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // منصات يهتم بها المستخدم؛ فارغة = كل المنصات
+  platforms Platform[] @relation("PreferredPlatforms")
+}
+
+model Notification {
+  id        String              @id @default(cuid())
+  userId    String
+  type      NotificationType
+  channel   NotificationChannel @default(IN_APP)
+  titleAr   String
+  titleEn   String
+  bodyAr    String              @db.Text
+  bodyEn    String              @db.Text
+  // وجهة النقر داخل الموقع (مثل /ar/offers/<slug>)
+  linkUrl   String?
+  offerId   String?
+  // يمنع تكرار التنبيه نفسه (مثال: ending-soon:<offerId>:<userId>:<date>)
+  dedupeKey String?             @unique
+  readAt    DateTime?
+  sentAt    DateTime?
+  createdAt DateTime            @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt]) // جرس الإشعارات
+  @@index([offerId])
+}
+
+// اشتراكات Web Push (Service Worker) — مفاتيح VAPID من البيئة
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+  // آخر إرسال ناجح؛ الاشتراكات الميتة (410) تُحذف في خدمة الإرسال
+  lastUsedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ── الدعم والمراسلة ──────────────────────────────────────────────────────────
+
+model SupportTicket {
+  id        String       @id @default(cuid())
+  // SetNull عند حذف الحساب: تبقى التذكرة تشغيليًا بلا هوية صاحبها
+  userId    String?
+  // لنموذج التواصل دون حساب (اختياري، مع Rate Limit + Captcha في API)
+  guestEmail String?
+  subject   String
+  category  String       @default("general") // general | offer | our-app | account | bug
+  relatedOfferId String?
+  relatedOurAppSlug String?
+  status    TicketStatus @default(OPEN)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  closedAt  DateTime?
+
+  user    User?         @relation("TicketOwner", fields: [userId], references: [id], onDelete: SetNull)
+  replies TicketReply[]
+
+  @@index([status, createdAt])
+  @@index([userId])
+}
+
+model TicketReply {
+  id        String   @id @default(cuid())
+  ticketId  String
+  authorId  String?
+  // رد من الإدارة أم من صاحب التذكرة
+  isAdmin   Boolean  @default(false)
+  body      String   @db.Text
+  createdAt DateTime @default(now())
+
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author User?         @relation("ReplyAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([ticketId, createdAt])
+}
+
+// ── سجل التحديثات والأتمتة ───────────────────────────────────────────────────
+
+// كل تشغيل Cron/يدوي وكل انتقال حالة مهم يُسجَّل هنا؛
+// أحدث DAILY_CRON ناجح هو مصدر ختم «آخر تحديث: … 8:00 صباحًا مسقط».
+model UpdateLog {
+  id          String        @id @default(cuid())
+  kind        UpdateLogKind
+  // ملخص عددي للتشغيل (JSON: { expired, endingSoon, notified, ... })
+  summary     Json          @default("{}")
+  offerId     String?
+  actorId     String? // أدمن نفّذ يدويًا إن وجد
+  startedAt   DateTime      @default(now())
+  finishedAt  DateTime?
+  success     Boolean       @default(true)
+  error       String?       @db.Text
+
+  @@index([kind, startedAt])
+  @@index([offerId])
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Freezo Offers",
+  "short_name": "Freezo Offers",
+  "start_url": "/ar",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#0d1017",
+  "theme_color": "#6d28d9",
+  "icons": []
+}
