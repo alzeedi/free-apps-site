@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — Zo 3D | سياسة الخصوصية</title>
+<meta name="description" content="Privacy policy for Zo 3D (com.alzeedi.zo3d) by Goldenzo. Local-only data, LAN multiplayer, optional cloud, no ads, no tracking.">
+<style>
+  :root { color-scheme: light dark; --bg:#0b1020; --card:#141b33; --text:#eef1ff; --muted:#a9b2d6; --accent:#ffc93c; --line:#2a3560; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f4f6ff; --card:#ffffff; --text:#17203f; --muted:#55608a; --accent:#b97e00; --line:#d8def5; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Tahoma, Arial, sans-serif; background:var(--bg); color:var(--text); line-height:1.75; }
+  main { max-width: 820px; margin: 0 auto; padding: 24px 16px 56px; }
+  header { text-align:center; padding: 28px 12px 8px; }
+  header .logo { font-size: 52px; line-height:1; }
+  h1 { margin: 10px 0 4px; font-size: clamp(26px, 6vw, 40px); }
+  .meta { color: var(--muted); font-size: 14px; }
+  nav.lang { display:flex; gap:10px; justify-content:center; margin: 18px 0 6px; flex-wrap:wrap; }
+  nav.lang button { font: inherit; cursor:pointer; border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:999px; padding:8px 20px; }
+  nav.lang button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); font-weight:700; }
+  section.card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding: 20px 22px; margin-top:18px; }
+  h2 { margin: 18px 0 6px; font-size: 20px; color: var(--accent); }
+  h2:first-child { margin-top: 0; }
+  ul { margin: 6px 0; padding-inline-start: 22px; }
+  code { background: rgba(127,140,200,.18); padding: 1px 6px; border-radius:6px; font-size:.92em; }
+  footer { text-align:center; color:var(--muted); font-size:13px; margin-top:28px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo" aria-hidden="true">🟡</div>
+    <h1>Zo 3D</h1>
+    <p class="meta">Privacy Policy • سياسة الخصوصية<br>
+    Last updated: 2026-12-29 • Developer: Goldenzo • Package: <code>com.alzeedi.zo3d</code></p>
+    <nav class="lang" aria-label="Language">
+      <button type="button" id="btn-en" aria-pressed="true" onclick="setLang('en')">English</button>
+      <button type="button" id="btn-ar" aria-pressed="false" onclick="setLang('ar')">العربية</button>
+    </nav>
+  </header>
+
+  <section class="card" id="lang-en" lang="en" dir="ltr">
+    <h2>What Zo 3D stores on your device</h2>
+    <p>Zo 3D works without an account. The following is stored <strong>only on your device</strong> in the app's private storage:</p>
+    <ul>
+      <li>Player profile: chosen player name and avatar colors/accessories (<code>zo_player_profile.json</code>)</li>
+      <li>Built world: pieces you placed, their types, positions and colors (<code>zo_world_save.json</code>)</li>
+      <li>Economy: Zo Coins balance, owned items, daily-reward date (<code>zo_economy.json</code>)</li>
+      <li>Leaderboards: best Obby times and coin totals by player name (<code>zo_leaderboard.json</code>)</li>
+      <li>Settings: volume, mute, camera sensitivity, graphics quality (<code>zo_settings.json</code>)</li>
+      <li>Chat safety: players you muted and reports you filed (<code>zo_chat_muted.json</code>, <code>zo_chat_reports.json</code>)</li>
+    </ul>
+    <p>Deleting the app or clearing its storage deletes this data.</p>
+
+    <h2>Multiplayer</h2>
+    <p>Multiplayer runs between devices on the same local network (host/join by IP or short room code, LAN room discovery). Your player name, avatar appearance, position, built pieces and room chat messages are sent directly to the other players in your room. Goldenzo operates no game server for this mode and does not receive this data.</p>
+
+    <h2>Optional cloud save and leaderboards</h2>
+    <p>If — and only if — the developer configures a cloud backend (Supabase or Firebase) in a future release, your player profile, coins, owned items, built world and leaderboard entries (player name, Obby time, coin total) may be synced to that backend under a random player ID generated on your device. No email, phone number, real name, location or device identifiers are collected. Until such a backend is configured, nothing leaves your device except same-network multiplayer traffic described above.</p>
+
+    <h2>What we do NOT collect</h2>
+    <p>No advertising IDs, no analytics or tracking SDKs, no location, no contacts, no photos, no microphone or camera access, and no real-money purchases. The app requests only <code>INTERNET</code> and <code>ACCESS_NETWORK_STATE</code> permissions, used for multiplayer and the optional cloud features above.</p>
+
+    <h2>Children</h2>
+    <p>Zo 3D contains no ads and no real-money purchases. Room chat is text-only between players on the same network, with mute and report controls. Parents can delete all local data by uninstalling the app.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about this policy: contact Goldenzo through the developer contact shown on the store listing where you downloaded Zo 3D.</p>
+
+    <h2>Changes</h2>
+    <p>If this policy changes, the updated version will be published at the same URL with a new date above.</p>
+  </section>
+
+  <section class="card" id="lang-ar" lang="ar" dir="rtl" hidden>
+    <h2>ما يخزّنه Zo 3D على جهازك</h2>
+    <p>يعمل Zo 3D دون حساب. يُخزَّن التالي <strong>على جهازك فقط</strong> في مساحة التطبيق الخاصة:</p>
+    <ul>
+      <li>ملف اللاعب: الاسم الذي اخترته وألوان الأفاتار وإكسسواراته (<code>zo_player_profile.json</code>)</li>
+      <li>العالم المبني: القطع التي وضعتها وأنواعها ومواقعها وألوانها (<code>zo_world_save.json</code>)</li>
+      <li>الاقتصاد: رصيد عملات Zo Coins والعناصر المملوكة وتاريخ المكافأة اليومية (<code>zo_economy.json</code>)</li>
+      <li>المتصدرون: أفضل أوقات Obby ومجاميع العملات باسم اللاعب (<code>zo_leaderboard.json</code>)</li>
+      <li>الإعدادات: الصوت والكتم وحساسية الكاميرا وجودة الرسومات (<code>zo_settings.json</code>)</li>
+      <li>أمان الدردشة: اللاعبون الذين كتمتهم والبلاغات التي قدّمتها (<code>zo_chat_muted.json</code>، <code>zo_chat_reports.json</code>)</li>
+    </ul>
+    <p>حذف التطبيق أو مسح بياناته يحذف هذه البيانات.</p>
+
+    <h2>اللعب الجماعي</h2>
+    <p>يعمل اللعب الجماعي بين أجهزة على نفس الشبكة المحلية (استضافة/انضمام بـIP أو كود غرفة قصير واكتشاف غرف محلي). يُرسل اسمك ومظهر أفاتارك وموقعك وقطعك المبنية ورسائل دردشة الغرفة مباشرة إلى اللاعبين الآخرين في غرفتك. لا تدير Goldenzo أي خادم لعب لهذا الوضع ولا تتلقى هذه البيانات.</p>
+
+    <h2>الحفظ السحابي والمتصدرون (اختياري)</h2>
+    <p>إذا — وفقط إذا — ضبط المطوّر خلفية سحابية (Supabase أو Firebase) في إصدار مستقبلي، فقد تُزامَن بيانات ملفك وعملاتك وعناصرك وعالمك المبني ومدخلات المتصدرين (اسم اللاعب ووقت Obby ومجموع العملات) إلى تلك الخلفية تحت معرّف لاعب عشوائي يُولَّد على جهازك. لا يُجمع بريد إلكتروني ولا رقم هاتف ولا اسم حقيقي ولا موقع ولا معرّفات جهاز. وحتى تُضبط خلفية كهذه، لا يغادر أي شيء جهازك عدا حركة اللعب الجماعي على نفس الشبكة الموضحة أعلاه.</p>
+
+    <h2>ما لا نجمعه</h2>
+    <p>لا معرّفات إعلانية، لا أدوات تحليل أو تتبع، لا موقع، لا جهات اتصال، لا صور، لا وصول للميكروفون أو الكاميرا، ولا شراء بمال حقيقي. يطلب التطبيق صلاحيتي <code>INTERNET</code> و<code>ACCESS_NETWORK_STATE</code> فقط، للعب الجماعي والمزايا السحابية الاختيارية أعلاه.</p>
+
+    <h2>الأطفال</h2>
+    <p>لا إعلانات ولا شراء بمال حقيقي في Zo 3D. دردشة الغرفة نصية فقط بين لاعبين على نفس الشبكة، مع كتم وإبلاغ. يمكن للوالدين حذف كل البيانات المحلية بإلغاء تثبيت التطبيق.</p>
+
+    <h2>التواصل</h2>
+    <p>أسئلة عن هذه السياسة: تواصل مع Goldenzo عبر بيانات المطوّر الظاهرة في صفحة المتجر الذي نزّلت منه Zo 3D.</p>
+
+    <h2>التغييرات</h2>
+    <p>إذا تغيّرت هذه السياسة نُشرت النسخة المحدثة على نفس الرابط بتاريخ جديد أعلاه.</p>
+  </section>
+
+  <footer>Zo 3D • Goldenzo • <code>com.alzeedi.zo3d</code></footer>
+</main>
+<script>
+function setLang(lang) {
+  var ar = lang === 'ar';
+  document.getElementById('lang-ar').hidden = !ar;
+  document.getElementById('lang-en').hidden = ar;
+  document.getElementById('btn-ar').setAttribute('aria-pressed', ar ? 'true' : 'false');
+  document.getElementById('btn-en').setAttribute('aria-pressed', ar ? 'false' : 'true');
+  document.documentElement.lang = ar ? 'ar' : 'en';
+  document.documentElement.dir = ar ? 'rtl' : 'ltr';
+  try { localStorage.setItem('zo-privacy-lang', lang); } catch (e) {}
+}
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem('zo-privacy-lang'); } catch (e) {}
+  if (saved === 'ar' || (!saved && (navigator.language || '').indexOf('ar') === 0)) setLang('ar');
+})();
+</script>
+</body>
+</html>
