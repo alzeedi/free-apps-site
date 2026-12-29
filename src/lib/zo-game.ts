@@ -1,14 +1,14 @@
 // إعداد صفحة تحميل لعبة Zo الرسمية.
-// رابط APK المباشر من إصدار Zo3D v1.7.0 (بناء GitHub Actions تشغيل رقم 4).
+// رابط APK المباشر من إصدار Zo3D v1.7.1 (بناء GitHub Actions تشغيل رقم 8).
 export const zoGame = {
   name: "Zo",
-  version: "1.7.0",
-  versionCode: 8,
+  version: "1.7.1",
+  versionCode: 9,
   updatedAt: "2026-12-29",
   iconUrl: "/zo-icon.png",
   privacyUrl: "/zo-privacy-policy.html",
-  apkUrl: "https://github.com/alzeedi/Zo3D/releases/download/v1.7.0/Zo-1.7.0.apk" as string | null,
-  apkSize: "138790067 بايت" as string | null,
+  apkUrl: "https://github.com/alzeedi/Zo3D/releases/download/v1.7.1/Zo-1.7.1.apk" as string | null,
+  apkSize: "138791615 بايت" as string | null,
   aabNote: "Zo-release.aab مخصص لرفع المتاجر فقط، لا للتنزيل المباشر.",
   stores: [
     { id: "google-play", nameAr: "Google Play", nameEn: "Google Play", url: null as string | null },
