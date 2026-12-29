@@ -20,8 +20,8 @@ async function main() {
     const code = String(o.platformCode ?? o.platform ?? "WINDOWS").toUpperCase();
     const meta = PLATFORMS[code] ?? { nameAr: code, nameEn: code, sortOrder: 99 };
     const platform = await prisma.platform.upsert({ where: { code: code as never }, update: {}, create: { code: code as never, ...meta } });
-    const data = { titleAr: o.titleAr, titleEn: o.titleEn, descriptionAr: o.descriptionAr, descriptionEn: o.descriptionEn, contentType: o.contentType ?? "GAME", store: o.store, storeUrl: o.storeUrl, storeAppId: o.storeAppId ?? o.externalId ?? null, iconUrl: o.iconUrl, screenshots: o.screenshots ?? [], originalPrice: o.originalPrice, currency: o.currency ?? "USD", discountPercent: o.discountPercent ?? 100, developerName: o.developerName ?? null, rating: o.rating ?? null, categoryAr: o.categoryAr ?? null, categoryEn: o.categoryEn ?? null, freeFrom: o.freeFrom ? new Date(o.freeFrom) : null, freeUntil: new Date(o.freeUntil), status: o.status ?? "ACTIVE", platformId: platform.id };
-    await prisma.offer.upsert({ where: { slug: o.slug }, update: data as never, create: { slug: o.slug, ...data } as never });
+    const data = { titleAr: o.titleAr, titleEn: o.titleEn, descriptionAr: o.descriptionAr, descriptionEn: o.descriptionEn, contentType: o.contentType ?? "GAME", store: o.store, storeUrl: o.storeUrl, storeAppId: o.storeAppId ?? o.externalId ?? null, iconUrl: o.iconUrl, screenshots: o.screenshots ?? [], originalPrice: o.originalPrice, currency: o.currency ?? "USD", discountPercent: o.discountPercent ?? 100, developerName: o.developerName ?? null, rating: o.rating ?? null, categoryAr: o.categoryAr ?? null, categoryEn: o.categoryEn ?? null, freeFrom: o.freeFrom ? new Date(o.freeFrom) : null, freeUntil: new Date(o.freeUntil), status: o.status ?? "ACTIVE" };
+    await prisma.offer.upsert({ where: { slug: o.slug }, update: { ...data, platform: { connect: { id: platform.id } } } as never, create: { slug: o.slug, ...data, platform: { connect: { id: platform.id } } } as never });
     count++;
     console.log(`Imported ${o.slug}`);
   }
