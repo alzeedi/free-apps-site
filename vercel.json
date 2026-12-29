@@ -1,4 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "prisma generate && prisma db push --skip-generate && tsx prisma/seed.ts && tsx prisma/import-offers.ts prisma/offers-2026-12-29.json && next build"
+  "buildCommand": "prisma generate && prisma db push --skip-generate && tsx prisma/seed.ts && next build"
 }
