@@ -59,3 +59,4 @@ async function main() {
 main()
   .catch((e) => { console.error(e); process.exit(1); })
   .finally(async () => { await prisma.$disconnect(); });
+// Run: npx tsx prisma/import-offers.ts prisma/offers-2026-12-29.json
