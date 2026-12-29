@@ -4,7 +4,7 @@ import { isLocale, t } from "@/lib/utils";
 import { zoGame } from "@/lib/zo-game";
 
 export const metadata = {
-  title: "Zo 1.7.1 — تحميل اللعبة",
+  title: "Zo 1.7.2 — تحميل اللعبة",
   description: "صفحة تحميل لعبة Zo الرسمية للأندرويد: عالم ثلاثي الأبعاد تبنيه وتلعب فيه مع أصدقائك.",
 };
 
