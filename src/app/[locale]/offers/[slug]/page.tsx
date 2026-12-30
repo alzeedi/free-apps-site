@@ -37,7 +37,7 @@ export default async function OfferPage({ params }: { params: Promise<{ locale: 
               {platformByCode(offer.platform.code)?.icon}{" "}
               {locale === "ar" ? offer.platform.nameAr : offer.platform.nameEn}
               {offer.developerName ? ` · ${offer.developerName}` : ""}
-              {offer.rating ? <> · <span className="stars">★ {offer.rating}</span> ({offer.ratingCount ?? 0})</> : null}
+              {offer.rating ? <> · <span className="stars">★ {offer.rating.toString()}</span> ({offer.ratingCount ?? 0})</> : null}
             </p>
             <p style={{ margin: "10px 0 0", display: "flex", gap: 10, flexWrap: "wrap" }}>
               {offerBadge(offer, locale)}
@@ -92,7 +92,7 @@ export default async function OfferPage({ params }: { params: Promise<{ locale: 
             <b>{locale === "ar" ? offer.platform.nameAr : offer.platform.nameEn}</b></div>
           {size && <div className="spec-row"><span>{t(locale, "حجم التحميل", "Download size")}</span><b>{size}</b></div>}
           {offer.rating ? <div className="spec-row"><span>{t(locale, "التقييم", "Rating")}</span>
-            <b>★ {offer.rating} ({offer.ratingCount ?? 0})</b></div> : null}
+            <b>★ {offer.rating.toString()} ({offer.ratingCount ?? 0})</b></div> : null}
         </div>
         <p className="faint" style={{ fontSize: 13, margin: 0 }}>
           {t(locale, "الرابط يوجّهك للمتجر الرسمي فقط. تأكد أن السعر مجاني قبل إتمام الشراء داخل المتجر.",
