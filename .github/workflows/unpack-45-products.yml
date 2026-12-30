@@ -1,0 +1,26 @@
+name: Unpack 45 products package
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack package over repository root without deletions
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/pkg
+          mkdir -p /tmp/pkg
+          unzip -q free-apps-site-45-products-deploy.zip -d /tmp/pkg
+          test -f /tmp/pkg/free-apps-site/package.json
+          test -f /tmp/pkg/free-apps-site/src/lib/zo-catalog.ts
+          rsync -a --exclude '.git/' --exclude '.github/' --exclude 'node_modules/' --exclude '.next/' --include '.env.example' --exclude '.env' --exclude '.env.*' /tmp/pkg/free-apps-site/ ./
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo 'No changes'; exit 0; fi
+          git commit -m 'Publish 45-products offers catalog (32 apps, 13 games)'
+          git push origin HEAD:main
