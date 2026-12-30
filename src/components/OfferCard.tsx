@@ -42,7 +42,7 @@ export default function OfferCard({ offer, locale, fav }:
             <span>{platform?.icon} {locale === "ar" ? platform?.nameAr : platform?.nameEn}</span>
             <span>·</span>
             <span>{offer.contentType === "GAME" ? t(locale, "لعبة", "Game") : t(locale, "تطبيق", "App")}</span>
-            {offer.rating ? <span className="stars">★ {offer.rating}</span> : null}
+            {offer.rating ? <span className="stars">★ {offer.rating.toString()}</span> : null}
           </div>
         </div>
       </div>
