@@ -10,7 +10,7 @@ export async function mergedProducts() {
   return ZO_PRODUCTS.map((p) => {
     const row = rows.find((r: { slug: string }) => (alias[r.slug] ?? r.slug) === p.slug);
     if (!row) return p;
-    const links = Array.isArray(row.downloadLinks) ? row.downloadLinks as { url: string; labelAr?: string; labelEn?: string }[] : [];
+    const links = Array.isArray(row.downloadLinks) ? row.downloadLinks as unknown as { url: string; labelAr?: string; labelEn?: string }[] : [];
     return { ...p, version: row.version ?? p.version,
       downloadLinks: links.length ? links.map((l) => ({ url: l.url, labelAr: l.labelAr ?? "تحميل", labelEn: l.labelEn ?? "Download", kind: "db" })) : p.downloadLinks };
   });
