@@ -5,8 +5,8 @@ import type { OurAppRow } from "@/lib/offers";
 interface DL { url: string; labelAr?: string; labelEn?: string }
 export default function OurAppCard({ app, locale }: { app: OurAppRow; locale: Locale }) {
   const name = locale === "ar" ? app.nameAr : app.nameEn;
-  const features = ((app.features as { ar?: string[]; en?: string[] } | null)?.[locale] ?? []).slice(0, 4);
-  const links = Array.isArray(app.downloadLinks) ? (app.downloadLinks as DL[]) : [];
+  const features = ((app.features as unknown as { ar?: string[]; en?: string[] } | null)?.[locale] ?? []).slice(0, 4);
+  const links = Array.isArray(app.downloadLinks) ? (app.downloadLinks as unknown as DL[]) : [];
   const first = links[0];
   return (
     <article className="card">
