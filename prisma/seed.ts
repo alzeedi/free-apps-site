@@ -4,6 +4,7 @@
 import { PrismaClient } from "@prisma/client";
 import { hashPassword } from "../src/lib/auth";
 import { PLATFORMS } from "../src/lib/platforms";
+import { ZO_PRODUCTS } from "../src/lib/zo-catalog";
 
 const db = new PrismaClient();
 
@@ -24,9 +25,9 @@ async function main() {
       descriptionEn: "Freezo brings our apps, games and offers together, with search, favorites and offline tools.",
       features: { ar: ["بحث فوري", "مفضلة", "أدوات محلية دون اتصال", "تحديث داخل التطبيق"],
                   en: ["Instant search", "Favorites", "Offline tools", "In-app updates"] },
-      iconUrl: "https://freezo.goldenzo.com/favicon.ico", version: "1.8",
-      downloadLinks: [{ url: "https://freezo.goldenzo.com/freezo-1.8.apk",
-        labelAr: "حمّل Freezo — إصدار 1.8", labelEn: "Download Freezo v1.8" }],
+      iconUrl: "https://freezo.goldenzo.com/favicon.ico", version: "2.0",
+      downloadLinks: [{ url: "https://freezo.goldenzo.com/freezo-2.0.apk",
+        labelAr: "حمّل Freezo — إصدار 2.0", labelEn: "Download Freezo v2.0" }],
       sortOrder: 1,
     },
     {
@@ -38,9 +39,9 @@ async function main() {
       descriptionEn: "VPNZo opens blocked sites, games and apps in your country with one tap.",
       features: { ar: ["ضغطة واحدة للاتصال", "ساعة استخدام مقابل مشاهدة إعلانات", "بريميوم بلا إعلانات"],
                   en: ["One-tap connect", "One hour per rewarded ads", "Premium without ads"] },
-      iconUrl: "https://freezo.goldenzo.com/favicon.ico", version: "3.0",
-      downloadLinks: [{ url: "https://freezo.goldenzo.com/vpnzo-3.0.apk",
-        labelAr: "حمّل VPNZo — إصدار 3.0", labelEn: "Download VPNZo v3.0" }],
+      iconUrl: "https://freezo.goldenzo.com/favicon.ico", version: "4.1",
+      downloadLinks: [{ url: "https://freezo.goldenzo.com/vpnzo-4.1.apk",
+        labelAr: "حمّل VPNZo — إصدار 4.1", labelEn: "Download VPNZo v4.1" }],
       sortOrder: 2,
     },
     {
@@ -56,9 +57,54 @@ async function main() {
         labelAr: "حمّل Zo Store — إصدار 2.1", labelEn: "Download Zo Store v2.1" }],
       sortOrder: 3,
     },
+    {
+      slug: "zo-game", contentType: "GAME" as const,
+      nameAr: "Zo — لعبة زو", nameEn: "Zo",
+      taglineAr: "عالم ثلاثي الأبعاد: العب وابنِ والعب مع أصدقائك", taglineEn: "A 3D world: play, build and join friends",
+      descriptionAr: "لعبة Zo ثلاثية الأبعاد من صناعتنا: عالم مفتوح وبناء وألعاب مصغرة ولعب جماعي تلقائي بلا إعدادات.",
+      descriptionEn: "Our own 3D game Zo: open world, building, mini-games and automatic multiplayer with no setup.",
+      features: { ar: ["عالم ثلاثي الأبعاد", "بناء وتخصيص", "لعب جماعي تلقائي"], en: ["3D world", "Building & avatar", "Automatic multiplayer"] },
+      iconUrl: "https://offers.goldenzo.com/zo-icon.png", version: "2.0",
+      downloadLinks: [{ url: "https://github.com/alzeedi/Zo3D/releases/download/v2.0/Zo-2.0.apk",
+        labelAr: "حمّل Zo — إصدار 2.0", labelEn: "Download Zo v2.0" },
+        { url: "https://offers.goldenzo.com/ar/zo", labelAr: "صفحة اللعبة", labelEn: "Game page" }],
+      sortOrder: 4,
+    },
+    {
+      slug: "zo-fps", contentType: "GAME" as const,
+      nameAr: "Zo FPS — قتال زو", nameEn: "Zo FPS",
+      taglineAr: "تصويب جماعي 6 ضد 6 — أزرق ضد أحمر", taglineEn: "6v6 team shooter — blue vs red",
+      descriptionAr: "لعبة تصويب جماعية من صناعتنا: فريق أزرق ضد أحمر، خمسة أسلحة، تحكم لمس كامل ووضع عرضي.",
+      descriptionEn: "Our team shooter: blue vs red, five weapons, full touch controls, landscape play.",
+      features: { ar: ["6 ضد 6", "5 أسلحة", "تحكم لمس كامل"], en: ["6v6", "5 weapons", "Full touch controls"] },
+      iconUrl: "https://freezo.goldenzo.com/favicon.ico", version: "1.1",
+      downloadLinks: [{ url: "https://github.com/alzeedi/ZoFPS/releases/download/v1.1/ZoFPS-v1.1.apk",
+        labelAr: "حمّل Zo FPS — إصدار 1.1", labelEn: "Download Zo FPS v1.1" }],
+      sortOrder: 5,
+    },
+    {
+      slug: "zo-royale", contentType: "GAME" as const,
+      nameAr: "Zo Royale — باتل رويال زو", nameEn: "Zo Royale",
+      taglineAr: "باتل رويال على جزيرة: زون يتقلص وآخر ناجٍ يفوز", taglineEn: "Battle royale on an island: shrinking zone, last one standing",
+      descriptionAr: "لعبة باتل رويال من صناعتنا: جزيرة كبيرة وزون يتقلص وأسلحة ولوبي. رابط التحميل المباشر يُنشر قريبًا على صفحة اللعبة.",
+      descriptionEn: "Our battle royale: big island, shrinking zone, weapons and lobby. Direct download link coming soon on the game page.",
+      features: { ar: ["جزيرة كبيرة", "زون يتقلص", "أسلحة ولوبي"], en: ["Big island", "Shrinking zone", "Weapons & lobby"] },
+      iconUrl: "https://freezo.goldenzo.com/favicon.ico", version: "1.0",
+      downloadLinks: [{ url: "https://offers.goldenzo.com/ar/our-apps/zo-royale",
+        labelAr: "صفحة اللعبة — التحميل قريبًا", labelEn: "Game page — download soon" }],
+      sortOrder: 6,
+    },
   ];
   for (const app of ourApps) {
     await db.ourApp.upsert({ where: { slug: app.slug }, create: app, update: app });
+  }
+  // منتجات ZO الـ45 كلها (upsert بلا حذف — العروض والبيانات الحالية محفوظة)
+  for (const p of ZO_PRODUCTS) {
+    const row = { slug: p.slug, contentType: p.contentType, nameAr: p.nameAr, nameEn: p.nameEn,
+      taglineAr: p.taglineAr, taglineEn: p.taglineEn, descriptionAr: p.descriptionAr,
+      descriptionEn: p.descriptionEn, features: p.features, iconUrl: p.iconUrl,
+      version: p.version, downloadLinks: p.downloadLinks, sortOrder: 100 + p.sortOrder };
+    await db.ourApp.upsert({ where: { slug: p.slug }, create: row, update: row });
   }
   const email = process.env.ADMIN_EMAIL?.toLowerCase();
   const password = process.env.ADMIN_PASSWORD;

@@ -23,7 +23,10 @@ export default async function LocaleLayout({ children, params }:
         <nav className="main" aria-label={t(locale, "التنقل الرئيسي", "Main navigation")}>
           <Link href={`/${locale}/offers`}>{t(locale, "كل العروض", "All offers")}</Link>
           <Link href={`/${locale}/platforms`}>{t(locale, "المنصات", "Platforms")}</Link>
-          <Link href={`/${locale}/our-apps`}>{t(locale, "تطبيقاتنا وألعابنا", "Our apps & games")}</Link>
+          <Link href={`/${locale}/apps`}>{t(locale, "تطبيقاتنا", "Our apps")}</Link>
+          <Link href={`/${locale}/games`}>{t(locale, "ألعابنا", "Our games")}</Link>
+          <Link href={`/${locale}/new`}>{t(locale, "أحدث الإصدارات", "Latest")}</Link>
+          <Link href={`/${locale}/coming-soon`}>{t(locale, "قريبًا", "Coming soon")}</Link>
           <Link href={`/${locale}/support`}>{t(locale, "الدعم", "Support")}</Link>
           {user?.role === "ADMIN" && <Link href={`/${locale}/admin`}>{t(locale, "الإدارة", "Admin")}</Link>}
         </nav>

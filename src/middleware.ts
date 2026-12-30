@@ -4,6 +4,10 @@ import { NextResponse, type NextRequest } from "next/server";
 //    عدا Cron المحمي بـ Bearer CRON_SECRET. يكمل SameSite=Lax في كوكي الجلسة.
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  // الجذر -> العربية دائمًا (إصلاح 404 عند فتح offers.goldenzo.com بلا /ar)
+  if (pathname === "/") {
+    return NextResponse.redirect(new URL("/ar", req.url), 307);
+  }
   if (pathname.startsWith("/api/")) {
     const mutating = !["GET", "HEAD", "OPTIONS"].includes(req.method);
     if (mutating && !pathname.startsWith("/api/cron/")) {
