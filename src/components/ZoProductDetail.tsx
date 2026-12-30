@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import ZoProductCard, { productPath } from "./ZoProductCard";
+import ZoProductCard from "./ZoProductCard";const productPath = (p: { slug: string; contentType: string }, locale: string) => `/${locale}/${p.contentType === "GAME" ? "games" : "apps"}/${p.slug}`;
 import { mergedProducts } from "./ZoCatalogPage";
 import { statusLabel } from "@/lib/zo-catalog";
 import { isLocale, t } from "@/lib/utils";
