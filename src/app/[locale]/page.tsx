@@ -72,7 +72,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <p className="muted" style={{ margin: 0 }}>
                   {platformByCode(featured.platform.code)?.icon}{" "}
                   {locale === "ar" ? featured.platform.nameAr : featured.platform.nameEn}
-                  {featured.rating ? <> · <span className="stars">★ {featured.rating}</span></> : null}
+                  {featured.rating ? <> · <span className="stars">★ {featured.rating.toString()}</span></> : null}
                 </p>
               </div>
             </div>
