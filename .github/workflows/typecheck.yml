@@ -1,0 +1,36 @@
+name: Typecheck and fix Decimal rendering
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Fix Decimal rating rendering
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('src/app/[locale]/offers/[slug]/page.tsx')
+          s = p.read_text()
+          s = s.replace('{offer.rating}', '{offer.rating.toString()}')
+          p.write_text(s)
+          PY
+      - run: npm ci
+      - run: npx prisma generate
+        env:
+          DATABASE_URL: postgresql://user:pass@localhost:5432/db
+      - run: npx tsc --noEmit --pretty false
+      - name: Commit fix if typecheck passes
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then echo 'No changes'; exit 0; fi
+          git commit -m 'Fix Decimal rating rendering for offers build'
+          git push origin HEAD:main
