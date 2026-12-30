@@ -103,7 +103,7 @@ async function main() {
     const row = { slug: p.slug, contentType: p.contentType, nameAr: p.nameAr, nameEn: p.nameEn,
       taglineAr: p.taglineAr, taglineEn: p.taglineEn, descriptionAr: p.descriptionAr,
       descriptionEn: p.descriptionEn, features: p.features, iconUrl: p.iconUrl,
-      version: p.version, downloadLinks: p.downloadLinks, sortOrder: 100 + p.sortOrder };
+      version: p.version, downloadLinks: JSON.parse(JSON.stringify(p.downloadLinks)), sortOrder: 100 + p.sortOrder };
     await db.ourApp.upsert({ where: { slug: p.slug }, create: row, update: row });
   }
   const email = process.env.ADMIN_EMAIL?.toLowerCase();
